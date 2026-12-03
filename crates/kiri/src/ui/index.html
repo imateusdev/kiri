@@ -3672,6 +3672,8 @@ function openDetailLogs(id) {
 }
 /* A container's section: Compose for a project's, Containers for the rest. Its page opens there. */
 const ctrHome = (c) => (c?.Labels?.["com.docker.compose.project"] ? "compose" : "containers");
+/* Each container's Terminal commands, kept while the window is open: its page opens with them again, for ↑ and ↓. */
+const termHistories = new Map();
 function openDetail(id) {
   const c = ui.containers.find((x) => x.Id === id);
   if (!c) return;
@@ -3680,8 +3682,10 @@ function openDetail(id) {
   if (ui.view !== ctrHome(c)) { const nav = navState(), was = nav.going; nav.going = true; try { show(ctrHome(c)); } finally { nav.going = was; } }
   closeDetail();
   const name = c.Names[0].replace(/^\//, "");
+  const history = termHistories.get(id) ?? [];
+  termHistories.set(id, history);
   ui.detail = { id, name, tab: "overview", info: null, logsOn: false, follow: true, logNewest: false, logFilter: "", logLevel: "",
-                term: { history: [], at: -1, user: "", host: "", cwd: "", probed: false, follow: true }, files: { path: "/", entries: null, selected: null, preview: null } };
+                term: { history, at: history.length, user: "", host: "", cwd: "", probed: false, follow: true }, files: { path: "/", entries: null, selected: null, preview: null } };
   logEl.textContent = ""; logEl._shown = 0;
   termEl.querySelector("#term-out").textContent = "";
   ui.partial = { false: "", true: "" }; ui.logN = 0;
